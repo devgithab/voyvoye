@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Authentication > Users dan UID larni nusxalab, ostidagi so'zlar o'rniga yozing
+    function signed() { return request.auth != null; }
+    function owner()  { return signed() && request.auth.uid in ['EGA_UID_SHU_YERGA']; }
+    function rest()   { return signed() && request.auth.uid in ['RESTORAN_UID_SHU_YERGA', 'EGA_UID_SHU_YERGA']; }
+    function kur()    { return signed() && request.auth.uid in ['KURYER1_UID_SHU_YERGA']; }  // yana kuryer bo'lsa vergul bilan qo'shing
+
+    match /menu/{id}     { allow read: if true; allow write: if rest(); }
+    match /settings/{id} { allow read: if true; allow write: if rest(); }
+    match /owner/{id}    { allow read, write: if owner(); }
+
+    match /users/{uid} {
+      allow read, write: if signed() && request.auth.uid == uid;
+      allow read: if rest();
+    }
+
+    match /orders/{id} {
+      allow read: if rest() || kur() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.s == 0 && request.resource.data.paid == 0;
+      allow update: if
+        // restoran: kuryer olguncha (s<3) buyurtmani boshqaradi
+        (rest() && resource.data.s < 3)
+        // kuryer: bo'sh buyurtmani birinchi bo'lib oladi
+        || (kur() && resource.data.s in [1, 2] && !('k' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['k', 'kn'])
+            && request.resource.data.k == request.auth.uid)
+        // kuryer: o'zining buyurtmasini oldi / yetkazdi
+        || (kur() && resource.data.k == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s'])
+            && ((resource.data.s == 2 && request.resource.data.s == 3) || (resource.data.s == 3 && request.resource.data.s == 4)))
+        // mijoz: faqat yetkazilgan buyurtmaga baho beradi
+        || (signed() && resource.data.uid == request.auth.uid && resource.data.s == 4
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+            && request.resource.data.r in [1, 2, 3, 4, 5]);
+    }
+
+    match /animals/{id} {
+      allow read: if rest() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if signed() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if rest();
+    }
+  }
+}
