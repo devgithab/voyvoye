@@ -137,14 +137,14 @@ var STAT=['Yangi','Tayyorlanmoqda','Tayyor','Yo‘lda','Yetkazildi','Bekor qilin
 var D={menu:DEF,orders:[]},cart=[],cur=null,user=null,role='c',tab='menu',addr=null,pay='cash',tmp={},actx=null;
 
 var ANST=['Ko‘rib chiqilmoqda','Qiziqish bildirildi','Sotib olindi','Rad etildi'],ANT=['Qo‘y','Qoramol','Boshqa'];
-function ens(){D.settings=D.settings||{adminPhone:'+998940072568'};D.settings.card=D.settings.card||'9860160124741119';D.settings.store=D.settings.store||{lat:41.3111,lng:69.2797};D.settings.holder=D.settings.holder||'';D.contest=D.contest||{on:0,title:'Oy g‘olibi',prize:'',rules:'',start:'',end:''};D.animals=D.animals||[];D.menu.forEach(function(m){if(m.img===undefined)m.img=''})}
+function ens(){D.settings=D.settings||{};D.settings.adminPhone=D.settings.adminPhone||'';D.settings.card=D.settings.card||'';D.settings.store=D.settings.store||{lat:41.3111,lng:69.2797};D.settings.holder=D.settings.holder||'';D.contest=D.contest||{on:0,title:'Oy g‘olibi',prize:'',rules:'',start:'',end:''};D.animals=D.animals||[];D.menu.forEach(function(m){if(m.img===undefined)m.img=''})}
 function ld(){if(FBON&&fbUid)return;ld0();ens()}
 function ph(m){return m.img?'<img class="ph" src="'+m.img+'" alt="">':'<div class="ph nb"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/></svg></div>'}
 function pickImg(max,cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(f)};i.click()}
 function fp(p){var d=String(p||'').replace(/\D/g,'');return d.length==12?'+'+d.slice(0,3)+' '+d.slice(3,5)+' '+d.slice(5,8)+' '+d.slice(8,10)+' '+d.slice(10):String(p||'')}
 function telh(p){return 'tel:'+String(p||'').replace(/[^+\d]/g,'')}
 function cStats(){var c=D.contest,s=c.start?new Date(c.start).getTime():0,e=c.end?new Date(c.end).getTime()+864e5:1e18,m={};D.orders.forEach(function(o){if(o.s==5)return;var t=o.t||0;if(t>=s&&t<e){m[o.phone]=m[o.phone]||{n:o.name,c:0};m[o.phone].c++}});return Object.keys(m).map(function(k){return {p:k,n:m[k].n,c:m[k].c}}).sort(function(a,b){return b.c-a.c})}
-function showRc(id){var o=D.orders.filter(function(x){return x.id==id})[0];show('<button class="x" onclick="closeS()">✕</button><img src="'+o.rc+'" style="width:100%;border-radius:12px;margin-top:10px">')}
+function showRc(id){var o=D.orders.filter(function(x){return x.id==id})[0];if(!o||!o.rc){toast('Chek rasmi topilmadi');return}show('<button class="x" onclick="closeS()">✕</button><img src="'+o.rc+'" alt="To‘lov cheki" style="width:100%;border-radius:12px;margin-top:10px">')}
 function rate(id,i){ld();D.orders.forEach(function(o){if(o.id==id)o.r=i});sv();main();toast('Rahmat!')}
 function oCard(o,adm,btn){var h='<div class="item" style="display:block"><div class="row"><b>№'+no(o.id)+'</b><span class="st">'+STAT[o.s]+'</span></div>';
 if(adm)h+='<div class="sub">👤 '+esc(o.name)+' · <a href="'+telh(o.phone)+'">📞 '+esc(o.phone)+'</a><br>🏠 '+esc(o.ad)+(o.kn?'<br>🛵 '+esc(o.kn):'')+'</div>';
@@ -159,7 +159,7 @@ function afterRender(){}
 var WL=null;
 function keepAwake(){try{if(navigator.wakeLock&&!WL){navigator.wakeLock.request('screen').then(function(l){WL=l;l.addEventListener('release',function(){WL=null})}).catch(function(){})}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&role!='c'&&user)keepAwake()});
-function defOwner(){return {perOrder:1000,phone:'+998940072568',hist:[{from:0,v:1000}]}}
+function defOwner(){return {perOrder:1000,phone:'',hist:[{from:0,v:1000}]}}
 function no(id){return String(id).slice(-5)}
 function hid(p){var h=5381;String(p).split('').forEach(function(c){h=((h<<5)+h+c.charCodeAt(0))>>>0});return h.toString(36)}
 function hav(a,b,c,d){var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(q))}
@@ -202,7 +202,7 @@ function closeS(){$('ov').style.display='none'}
 function sum(){return cart.reduce(function(s,c){return s+c.p*c.q},0)}
 function cnt(){return cart.reduce(function(s,c){return s+c.q},0)}
 function km(){if(!addr)return 0;var st=D.settings.store;return hav(st.lat,st.lng,addr.lat,addr.lng)*ROAD}
-function fee(){if(!addr)return 0;var k=km();return k<=FREE_KM?0:Math.round(k*PER_KM/500)*500}
+function fee(){if(!addr)return 0;var k=km();if(k<=FREE_KM)return 0;return Math.round((k-FREE_KM)*PER_KM/500)*500}
 function item(id){return D.menu.filter(function(m){return m.id==id})[0]}
 function cats(){var r=[];D.menu.forEach(function(m){if(r.indexOf(m.c)<0)r.push(m.c)});return r}
 // ---- ovoz ----
@@ -216,12 +216,12 @@ if(st==1)h+='<input class="t" id="ph" type="tel" value="+998 " placeholder="+998
 if(st==2)h+='<p class="sub" style="text-align:center">'+esc(tmp.ph)+' raqamiga SMS kod yuborildi</p><input class="t" id="cd" inputmode="numeric" maxlength="4" placeholder="4 xonali kod" style="text-align:center;font-size:24px;letter-spacing:8px"><button class="big" onclick="checkCode()">Tasdiqlash</button>';
 if(st==3)h+='<input class="t" id="nm" placeholder="Ism (majburiy)"><input class="t" id="sn" placeholder="Familiya (ixtiyoriy)"><button class="big" onclick="saveName()">Kirish</button>';
 $('app').innerHTML=h+'</div>'}
-var API='';// <-- SMS server manzili, masalan: 'https://voyvoye-sms.SIZNING-NOM.workers.dev'  (bo‘sh bo‘lsa DEMO rejim)
+var API='';// SMS serverining HTTPS manzili deploy qilingandan keyin shu yerga yoziladi.
 function sendCode(){var p=$('ph').value.replace(/[^+\d]/g,'');if(p.length<13){toast('Telefon raqamni to‘liq kiriting');return}tmp.ph=p;
-if(!API){tmp.code=String(Math.floor(1000+Math.random()*9000));authView(2);toast('DEMO: SMS kod '+tmp.code);return}
+if(!API||!/^https:\/\//i.test(API)){toast('Kirish hozircha yoqilmagan: SMS xizmati sozlanmagan.');return}
 var b=document.querySelector('.big');if(b)b.disabled=true;
 fetch(API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:p})}).then(function(r){return r.json()}).then(function(j){if(j.ok)authView(2);else{toast(j.err||'Xatolik');if(b)b.disabled=false}}).catch(function(){toast('Internet yo‘q');if(b)b.disabled=false})}
-function afterAuth(){if(FBON){tmp.fbLogin=1;(tmp.fb?auth.signInWithCustomToken(tmp.fb):auth.signInAnonymously()).catch(function(){toast('Xatolik')});return}var old=null;try{old=JSON.parse(localStorage.getItem('vv_u'))}catch(e){}if(old&&old.phone==tmp.ph){old.tok=tmp.tok;user=old;sv();main()}else authView(3)}
+function afterAuth(){if(FBON){if(!tmp.fb){toast('SMS tasdiqlash tokeni kelmadi. Qayta urinib ko‘ring.');return}tmp.fbLogin=1;auth.signInWithCustomToken(tmp.fb).catch(function(e){console.warn(e);toast('Kirish tasdiqlanmadi. Qayta urinib ko‘ring.')});return}var old=null;try{old=JSON.parse(localStorage.getItem('vv_u'))}catch(e){}if(old&&old.phone==tmp.ph){old.tok=tmp.tok;user=old;sv();main()}else authView(3)}
 function checkCode(){var c=$('cd').value.trim();
 if(!API){if(c!==tmp.code){toast('Kod noto‘g‘ri');return}afterAuth();return}
 fetch(API+'/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:tmp.ph,code:c})}).then(function(r){return r.json()}).then(function(j){if(j.ok){tmp.tok=j.token;tmp.fb=j.fbToken||'';afterAuth()}else toast(j.err||'Kod noto‘g‘ri')}).catch(function(){toast('Internet yo‘q')})}
@@ -275,10 +275,10 @@ function gpsMe(){if(!navigator.geolocation){toast('Joylashuvga ruxsat berilmadi,
 function checkout(){if(LM){try{LM.remove()}catch(e){}LM=null}
 var h='<button class="x" onclick="closeS()">✕</button><h3>Buyurtma</h3><div class="g">Yetkazish manzili</div><div id="lm" class="lmap"></div><button class="sm" style="margin:6px 0" onclick="gpsMe()">📍 Joylashuvimni aniqlash</button><div class="sub" style="margin-bottom:6px">Xaritada joyingizni bosing yoki belgini suring</div><input class="t" placeholder="Uy, kvartira, mo‘ljal" value="'+esc(tmp.ad||'')+'" oninput="tmp.ad=this.value">';
 h+='<div class="g">To‘lov turi</div><div class="pay"><label class="'+(pay=='cash'?'on':'')+'" onclick="pay=\'cash\';checkout()">💵 Naqd<input type="radio"></label><label class="'+(pay=='card'?'on':'')+'" onclick="pay=\'card\';checkout()">💳 Karta<input type="radio"></label></div>';
-if(pay=='card'){var cd=D.settings.card.replace(/(\d{4})(?=\d)/g,'$1 ');h+='<div class="cardbox"><div class="sub">Quyidagi kartaga o‘tkazing:</div><div class="cn">'+cd+'</div>'+(D.settings.holder?'<div class="sub">'+esc(D.settings.holder)+'</div>':'')+'<div class="sub">Summa: <b id="cs">'+som(sum()+fee())+'</b></div><button class="sm" style="margin-top:6px" onclick="copyCard()">Nusxa olish</button></div><div class="mi"><button class="sm" onclick="pickImg(900,function(d){tmp.rc=d;checkout()})">'+(tmp.rc?'✓ Chek yuklandi':'Chek rasmini yuklang')+'</button></div>'}
+if(pay=='card'){var rawCard=String(D.settings.card||'').replace(/\D/g,'');if(rawCard.length===16){var cd=rawCard.replace(/(\d{4})(?=\d)/g,'$1 ');h+='<div class="cardbox"><div class="sub">Quyidagi kartaga o‘tkazing:</div><div class="cn">'+cd+'</div>'+(D.settings.holder?'<div class="sub">'+esc(D.settings.holder)+'</div>':'')+'<div class="sub">Summa: <b id="cs">'+som(sum()+fee())+'</b></div><button class="sm" style="margin-top:6px" onclick="copyCard()">Nusxa olish</button></div><div class="mi"><button class="sm" onclick="pickImg(900,function(d){tmp.rc=d;checkout()})">'+(tmp.rc?'✓ Chek yuklandi':'Chek rasmini yuklang')+'</button></div>'}else{h+='<div class="sub" style="color:#c33;margin:8px 0">Karta orqali to‘lov hozircha sozlanmagan.</div>'}}
 h+='<div style="margin-top:12px"><div class="tot"><span>Taomlar</span><span>'+som(sum())+'</span></div><div id="tt">'+totalsHtml()+'</div></div>';
 show(h+'<button class="big" onclick="order()">'+(pay=='card'?'To‘lov qildim, buyurtma berish':'Buyurtma berish')+'</button>');setTimeout(initMap,60)}
-function order(){if(!addr){toast('Xaritada manzilni belgilang');return}if(!(tmp.ad||'').trim()){toast('Uy / mo‘ljalni yozing');return}if(pay=='card'&&!tmp.rc){toast('Chek rasmini yuklang');return}
+function order(){if(!addr){toast('Xaritada manzilni belgilang');return}if(!(tmp.ad||'').trim()){toast('Uy / mo‘ljalni yozing');return}if(pay=='card'&&String(D.settings.card||'').replace(/\D/g,'').length!==16){toast('Karta to‘lovi sozlanmagan. Restoran bilan bog‘laning.');return}if(pay=='card'&&!tmp.rc){toast('Chek rasmini yuklang');return}
 ld();var bad=[];cart=cart.filter(function(c){var m=item(c.id);if(!m||!m.on){bad.push(c.n);return false}return true});
 if(bad.length){upd();toast(bad.join(', ')+' tugadi, savatdan olib tashlandi');cart.length?checkout():closeS();return}
 var o={id:Date.now(),name:user.name+' '+(user.surname||''),phone:user.phone,items:cart.slice(),km:km(),lat:addr.lat,lng:addr.lng,uid:fbUid||'',pay:pay,total:sum()+fee(),s:0,t:Date.now(),paid:0,rc:pay=='card'?(tmp.rc||''):'',ad:tmp.ad};
