@@ -31,14 +31,14 @@ function requireEnv(env, keys) {
   if (missing.length) throw new Error('Missing configuration: ' + missing.join(', '));
 }
 function normalizePhone(value) {
-  let p = String(value || '').replace(/[\\s()-]/g, '');
-  if (/^998\\d{9}$/.test(p)) p = '+' + p;
-  return /^\\+998\\d{9}$/.test(p) ? p : null;
+  let p = String(value || '').replace(/[\s()-]/g, '');
+  if (/^998\d{9}$/.test(p)) p = '+' + p;
+  return /^\+998\d{9}$/.test(p) ? p : null;
 }
 function b64u(bytes) {
   let s = '';
   for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
-  return btoa(s).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 function b64s(s) { return b64u(enc.encode(s)); }
 async function hmac(key, message) {
@@ -52,7 +52,7 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 function firebasePrivateKey(env) {
-  const pem = String(env.FB_KEY || '').replace(/\\n/g, '\n').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----/g, '').replace(/\\s+/g, '');
+  const pem = String(env.FB_KEY || '').replace(/\\n/g, '\n').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----/g, '').replace(/\s+/g, '');
   if (!pem) throw new Error('FB_KEY is missing');
   return Uint8Array.from(atob(pem), c => c.charCodeAt(0));
 }
