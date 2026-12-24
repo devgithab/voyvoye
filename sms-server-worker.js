@@ -248,7 +248,7 @@ export default {
       }
 
       const code = String(body.code || '').trim();
-      if (!/^\\d{4}$/.test(code)) return json({ ok: false, err: '4 xonali kodni kiriting' }, 400, origin);
+      if (!/^\d{4}$/.test(code)) return json({ ok: false, err: '4 xonali kodni kiriting' }, 400, origin);
       const raw = await env.CODES.get('c:' + phone);
       if (!raw) return json({ ok: false, err: 'Kod muddati tugadi. Qaytadan oling' }, 400, origin);
       const record = JSON.parse(raw);
